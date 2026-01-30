@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Concierge - Voice Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .recording {
+            background: #ef4444 !important;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+        }
+        
+        .response {
+            margin-top: 20px;
+            padding: 20px;
+            background: #d1fae5;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            border-left: 4px solid #10b981;
+        }
+        
+        .error {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+        }
+        
+        .status {
+            text-align: center;
+            margin: 15px 0;
+            font-weight: 600;
+            font-size: 1.1em;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f3f4f6;
+        }
+        
+        audio {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+        
+        pre {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 AI Concierge</h1>
+        <p class="subtitle">Voice Interface Testing Dashboard</p>
+        
+        <!-- Text to Speech Test -->
+        <div class="test-section">
+            <h2>🔊 Text-to-Speech</h2>
+            <p>Type text and hear the AI speak with natural voice:</p>
+            <input type="text" id="ttsInput" 
+                   placeholder="Enter text to speak..." 
+                   value="Hello! I'm your AI concierge. I can help you find amazing restaurants and make reservations.">
+            <div class="button-group">
+                <button onclick="testTextToSpeech()">
+                    <span class="icon">🔊</span> Speak Text
+                </button>
+            </div>
+            <div id="ttsStatus" class="status" style="display: none;"></div>
+            <audio id="ttsAudio" controls></audio>
+        </div>
+
+        <!-- Voice Recording Test -->
+        <div class="test-section">
+            <h2>🎙️ Voice Interaction</h2>
+            <p>Click to record your voice, then send it to the AI for processing:</p>
+            <div class="button-group">
+                <button id="recordBtn" onclick="toggleRecording()">
+                    <span class="icon">🎤</span> Start Recording
+                </button>
+                <button onclick="sendVoiceMessage()" id="sendBtn" disabled>
+                    <span class="icon">📤</span> Send to AI
+                </button>
+            </div>
+            <div id="recordStatus" class="status" style="display: none;"></div>
+            <audio id="recordedAudio" controls></audio>
+            <div id="voiceResponse"></div>
+        </div>
+
+        <!-- API Test -->
+        <div class="test-section">
+            <h2>🔧 System Tests</h2>
+            <p>Test backend API connectivity and functionality:</p>
+            <div class="button-group">
+                <button onclick="testHealth()">
+                    <span class="icon">✅</span> Health Check
+                </button>
+                <button onclick="testVoices()">
+                    <span class="icon">🎵</span> Available Voices
+                </button>
+                <button onclick="testChat()">
+                    <span class="icon">💬</span> Test Chat
+                </button>
+                <button onclick="testRestaurants()">
+                    <span class="icon">🍽️</span> Test Restaurants
+                </button>
+            </div>
+            <div id="apiResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        // Utility Functions
+        function showStatus(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            element.className = isError ? 'status error' : 'status';
+        }
+
+        function hideStatus(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        // Text-to-Speech Test
+        async function testTextToSpeech() {
+            const text = document.getElementById('ttsInput').value;
+            
+            if (!text) {
+                showStatus('ttsStatus', '❌ Please enter some text', true);
+                return;
+            }
+
+            showStatus('ttsStatus', '🔄 Generating speech...');
+
+            try {
+                const response = await fetch(`${API_BASE}/voice/text-to-speech/audio`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const audioBlob = await response.blob();
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = document.getElementById('ttsAudio');
+                audio.src = audioUrl;
+                audio.play();
+
+                showStatus('ttsStatus', '✅ Playing audio!');
+                setTimeout(() => hideStatus('ttsStatus'), 3000);
+            } catch (error) {
+                showStatus('ttsStatus', '❌ Error: ' + error.message, true);
+                console.error('Error:', error);
+            }
+        }
+
+        // Voice Recording
+        async function toggleRecording() {
+            const btn = document.getElementById('recordBtn');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        document.getElementById('recordedAudio').src = audioUrl;
+                        document.getElementById('sendBtn').disabled = false;
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.innerHTML = '<span class="icon">⏹️</span> Stop Recording';
+                    btn.classList.add('recording');
+                    showStatus('recordStatus', '🎤 Recording... speak now!');
+                } catch (error) {
+                    showStatus('recordStatus', '❌ Microphone access denied', true);
+                    console.error('Error:', error);
+                }
+            } else {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isRecording = false;
+                btn.innerHTML = '<span class="icon">🎤</span> Start Recording';
+                btn.classList.remove('recording');
+                showStatus('recordStatus', '✅ Recording complete! Click Send to AI');
+            }
+        }
+
+        async function sendVoiceMessage() {
+            const responseDiv = document.getElementById('voiceResponse');
+            
+            showStatus('recordStatus', '🔄 Processing your voice...');
+
+            try {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'recording.webm');
+
+                const response = await fetch(`${API_BASE}/voice/upload-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                showStatus('recordStatus', '✅ AI responded!');
+
+                responseDiv.innerHTML = `
+                    <div class="response">
+                        <strong>🤖 AI Response:</strong><br>
+                        ${data.text_response}
+                        <br><br>
+                        <strong>📊 Intent Detected:</strong> ${data.intent || 'General'}
+                        ${data.extracted_data ? `<br><strong>📝 Extracted Data:</strong><br><pre>${JSON.stringify(data.extracted_data, null, 2)}</pre>` : ''}
+                    </div>
+                `;
+
+                // Play audio response
+                if (data.audio_response) {
+                    const audioData = atob(data.audio_response);
+                    const audioArray = new Uint8Array(audioData.length);
+                    for (let i = 0; i < audioData.length; i++) {
+                        audioArray[i] = audioData.charCodeAt(i);
+                    }
+                    const audioBlob = new Blob([audioArray], { type: 'audio/mpeg' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+                }
+            } catch (error) {
+                showStatus('recordStatus', '❌ Error: ' + error.message, true);
+                responseDiv.innerHTML = `<div class="response error"><strong>Error:</strong><br>${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // API Tests
+        async function testHealth() {
+            const div = document.getElementById('apiResponse');
+            div.innerHTML = '<div class="response">🔄 Testing health endpoint...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                const data = await response.json();
+                div.innerHTML = `<div class="response">✅ <strong>API is healthy!</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                div.innerHTML = `<div class="response error">❌ <strong>Error:</strong> ${error.message}<br><br>Make sure the server is running at http://localhost:8000</div>`;
+            }
+        }
+
+        async function testVoices() {
+            const div = document.getElementById('apiResponse');
+            div.innerHTML = '<div class="response">🔄 Fetching available voices...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/voice/voices`);
+                const data = await response.json();
+                div.innerHTML = `<div class="response">🎵 <strong>Available Voices:</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                div.innerHTML = `<div class="response error">❌ <strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+
+        async function testChat() {
+            const div = document.getElementById('apiResponse');
+            div.innerHTML = '<div class="response">🔄 Testing chat endpoint...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: 'Find me romantic Italian restaurants for tonight' })
+                });
+                const data = await response.json();
+                div.innerHTML = `<div class="response">💬 <strong>Chat Response:</strong><br><br><strong>Message:</strong> ${data.message}<br><br><strong>Intent:</strong> ${data.intent}<br><br><strong>Full Data:</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                div.innerHTML = `<div class="response error">❌ <strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+
+        async function testRestaurants() {
+            const div = document.getElementById('apiResponse');
+            div.innerHTML = '<div class="response">🔄 Searching for restaurants...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/restaurants/search?cuisine=Italian&location=Washington, DC&limit=3`);
+                const data = await response.json();
+                div.innerHTML = `<div class="response">🍽️ <strong>Found ${data.total} Restaurants:</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                div.innerHTML = `<div class="response error">❌ <strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+
+        // Initialize
+        window.onload = () => {
+            console.log('AI Concierge Voice Test Interface Ready!');
+            console.log('API Base:', API_BASE);
+            
+            // Test connection on load
+            testHealth();
+        };
+    </script>
+</body>
+</html>
